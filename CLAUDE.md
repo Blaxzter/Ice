@@ -56,6 +56,26 @@ The GUI equivalent (and the free-signing walkthrough) is in `BUILD_ME.md`.
   removed (`brew uninstall --cask jordanbaird-ice`) because `brew upgrade` would
   overwrite `/Applications/Ice.app` with upstream 0.11.12 and reintroduce the
   crash. This fork's build is now the installed copy.
+- **Sparkle auto-updates are disabled on purpose** — for the same reason. If
+  Ice auto-updated it would download upstream and overwrite the patched build.
+  Disabled via:
+  ```bash
+  defaults write com.jordanbaird.Ice SUEnableAutomaticChecks -bool false
+  defaults write com.jordanbaird.Ice SUAutomaticallyUpdate -bool false
+  ```
+  Do not run "Check for Updates" from the Ice menu either.
+- **TCC permissions gotcha:** the bundle id `com.jordanbaird.Ice` was signed by
+  three different identities over time (brew's Developer ID, then this fork's
+  Debug build, then its Release build), which left stale/duplicate Accessibility
+  + Screen Recording entries that made Ice report "no permission" while System
+  Settings showed the toggle on. Fix is to reset and re-grant to the current
+  binary:
+  ```bash
+  tccutil reset Accessibility com.jordanbaird.Ice
+  tccutil reset ScreenCapture com.jordanbaird.Ice
+  tccutil reset ListenEvent com.jordanbaird.Ice
+  ```
+  Then relaunch and grant fresh. Only needed if the signing identity changes.
 - **The DerivedData/Debug build is disposable.** When you press ⌘R in Xcode it
   builds into `~/Library/Developer/Xcode/DerivedData/Ice-*/Build/Products/Debug/`
   and launches from there — that copy gets wiped on Clean/rebuild. The real
