@@ -66,7 +66,10 @@ final class ControlItem {
         guard let window else {
             return nil
         }
-        return CGWindowID(window.windowNumber)
+        // windowNumber is an Int and can be negative / out of UInt32 range for
+        // offscreen status-item windows on macOS 26, which traps a plain
+        // CGWindowID() conversion. Convert safely and return nil if it doesn't fit.
+        return CGWindowID(exactly: window.windowNumber)
     }
 
     /// A Boolean value that indicates whether the control item serves as
